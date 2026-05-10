@@ -1,0 +1,329 @@
+# TradingView × Claude — Complete Setup Reference
+**Date:** April 29, 2026  
+**User:** Subhojit  
+**Market:** US Stock Market
+
+---
+
+## 1. What Was Set Up
+
+| Component | Details |
+|---|---|
+| TradingView MCP Server | `tradingview-mcp-jackson` by LewisWJackson |
+| Claude Desktop | Direct `.exe` installer from claude.ai/download (NOT Windows Store) |
+| Node.js | `C:\Program Files\nodejs\node.exe` |
+| MCP Repo Location | `C:\Users\subho\tradingview-mcp-jackson` |
+| rules.json | `C:\Users\subho\tradingview-mcp-jackson\rules.json` |
+| Chrome CDP Shortcut | `C:\Users\subho\Desktop\TradingView-CDP.lnk` |
+| Claude Desktop Config | `%APPDATA%\Claude\claude_desktop_config.json` |
+
+---
+
+## 2. File Paths — Quick Reference
+
+```
+MCP Server:        C:\Users\subho\tradingview-mcp-jackson\src\server.js
+rules.json:        C:\Users\subho\tradingview-mcp-jackson\rules.json
+Claude Config:     C:\Users\subho\AppData\Roaming\Claude\claude_desktop_config.json
+Morning Briefs:    C:\Users\subho\morning-brief-YYYY-MM-DD.txt
+Trading Prompts:   C:\Users\subho\trading-prompts\PROMPTS.md (optional)
+```
+
+---
+
+## 3. Claude Desktop MCP Config
+
+Location: `%APPDATA%\Claude\claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "tradingview": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": ["C:\\Users\\subho\\tradingview-mcp-jackson\\src\\server.js"]
+    }
+  }
+}
+```
+
+---
+
+## 4. TradingView CDP Chrome Shortcut
+
+Target for desktop shortcut:
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="C:\Users\subho\chrome-cdp-profile" https://www.tradingview.com
+```
+
+> **Important:** Always launch this shortcut BEFORE opening Claude Desktop
+
+---
+
+## 5. Daily Workflow — 3 Steps
+
+```
+1. Double-click TradingView-CDP shortcut on Desktop
+2. Log into TradingView (only needed first time — session is remembered)
+3. Open Claude Desktop → start talking
+```
+
+---
+
+## 6. Key Commands in Claude Desktop Chat
+
+### Health Check
+```
+tv_health_check
+```
+Run this first every session to confirm CDP connection is working.
+
+### Morning Brief
+```
+Run morning_brief
+```
+Scans your USA1 watchlist, scores each stock, gives market bias and top picks.
+
+### Watchlist Sync
+```
+Pull my USA1 watchlist from TradingView and update rules.json
+```
+Run this whenever you add/remove stocks from your USA1 watchlist.
+
+### Dashboard (Gainers/Losers + Sectors)
+```
+Look at my USA1 watchlist in TradingView. For each stock get the live 
+quote (price and % change today) and the sector it belongs to. Then show me:
+- Stocks grouped by sector
+- Top 5 gainers and top 5 losers today by % change
+```
+
+### Snapshot (Current Chart Analysis)
+```
+Take a screenshot of my current chart and tell me the trend, key levels, 
+RSI reading and your bias
+```
+
+### Screener (Score All Watchlist Stocks)
+```
+Go through every stock in my USA1 watchlist, score each one on the 
+10-point daily chart criteria from rules.json and rank them highest to lowest
+```
+
+### Sector Analysis
+```
+Group all stocks in my USA1 watchlist by sector and show which sectors 
+are strongest and weakest today based on average % change
+```
+
+---
+
+## 7. PowerShell Commands — Quick Reference
+
+### Verify MCP server starts correctly
+```powershell
+node "C:\Users\subho\tradingview-mcp-jackson\src\server.js"
+```
+Expected output: Warning message about unofficial tool — this is normal ✅
+
+### Run morning brief from terminal (no timeout — better for large watchlists)
+```powershell
+cd C:\Users\subho\tradingview-mcp-jackson
+npx tv brief
+```
+
+### See all available tv CLI commands
+```powershell
+cd C:\Users\subho\tradingview-mcp-jackson
+npx tv --help
+```
+
+### Open rules.json in Notepad
+```powershell
+notepad "C:\Users\subho\tradingview-mcp-jackson\rules.json"
+```
+
+### Check Claude Desktop config
+```powershell
+Get-Content "$env:APPDATA\Claude\claude_desktop_config.json"
+```
+
+---
+
+## 8. Scheduled Task — Automated Morning Brief
+
+Run this in PowerShell once to set up automated 9:00 AM weekday brief:
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-ExecutionPolicy Bypass -Command `"cd C:\Users\subho\tradingview-mcp-jackson; npx tv brief > C:\Users\subho\morning-brief-$(Get-Date -Format 'yyyy-MM-dd').txt 2>&1`""
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "9:00AM"
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "TradingView Morning Brief" -Action $action -Trigger $trigger -Settings $settings -RunLevel Highest
+```
+
+Output saved to: `C:\Users\subho\morning-brief-YYYY-MM-DD.txt`
+
+### Manage the scheduled task
+```powershell
+# View task
+Get-ScheduledTask -TaskName "TradingView Morning Brief"
+
+# Run manually right now
+Start-ScheduledTask -TaskName "TradingView Morning Brief"
+
+# Disable task
+Disable-ScheduledTask -TaskName "TradingView Morning Brief"
+
+# Delete task
+Unregister-ScheduledTask -TaskName "TradingView Morning Brief"
+```
+
+> ⚠️ **Prerequisite:** TradingView CDP Chrome window must be open and logged in at 9:00 AM for the scheduled task to work
+
+---
+
+## 9. rules.json — US Market Template
+
+Location: `C:\Users\subho\tradingview-mcp-jackson\rules.json`
+
+```json
+{
+  "watchlist_name": "USA1",
+  "watchlist": ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "GOOGL", "SPY", "QQQ"],
+  "default_timeframe": "D",
+  "market": "US",
+  "index": "SPX",
+  "currency": "USD",
+  "market_hours": "9:30 AM - 4:00 PM ET",
+  "bias_criteria": {
+    "bullish": [
+      "SPX is above 50 EMA on daily chart",
+      "Price is above 75 EMA and 75 EMA is sloping up",
+      "RSI is between 50 and 75 (healthy momentum)"
+    ],
+    "bearish": [
+      "SPX is below 50 EMA on daily chart",
+      "Price is below 75 EMA on daily chart",
+      "RSI is below 50 and falling"
+    ],
+    "neutral": [
+      "SPX is chopping around 50 EMA",
+      "Price is between key EMAs",
+      "RSI is between 45 and 55"
+    ]
+  },
+  "scoring_criteria": {
+    "EMA75_up": "Stock above 75 EMA and 75 EMA sloping up",
+    "NearHigh": "Within 15% of 52-week high",
+    "ShallowPull": "Pullback less than 7% from recent swing high",
+    "VolDryUp": "Recent 5-bar avg volume less than 70% of 20-bar avg",
+    "TightCandles": "Avg candle body less than 1.5% over last 10 bars",
+    "NoWhipsaw": "No single candle range greater than 4%",
+    "InsideBar_NR7": "Inside bars or NR7 present in last 5 bars",
+    "VCP_Flag": "Price range less than 5% over last 10 bars",
+    "SupplyGone": "Dry volume, no heavy selling in base",
+    "RSIMomentum": "RSI between 50 and 75"
+  },
+  "grades": {
+    "A+": "Score 8-10 — High conviction, look for intraday entry on 15m breakout",
+    "A":  "Score 6-7  — Watch closely, set alert at breakout level",
+    "B+": "Score 4-5  — Setting up, keep on watchlist",
+    "Watch": "Score 0-3 — Not ready, skip for now"
+  },
+  "risk_rules": [
+    "Only trade in the direction of the SPX trend",
+    "Minimum R:R of 1:2 for A+ setups, 1:2.5 for A setups",
+    "Maximum 3 open positions at once",
+    "Maximum risk per trade: 1% of portfolio",
+    "No new entries in the last 30 minutes before NYSE close (3:30 PM ET)",
+    "Two consecutive stop-outs — stop trading for the day and review setups"
+  ],
+  "shortcuts": {
+    "dashboard": "Look at my USA1 watchlist in TradingView. For each stock get the live quote and sector. Show stocks grouped by sector, top 5 gainers and top 5 losers today by % change",
+    "morning": "Run morning_brief using my USA1 watchlist and score each stock using my 10-point criteria from rules.json",
+    "snapshot": "Take a screenshot of my current chart and tell me the trend, key levels, RSI reading and your bias",
+    "screener": "Go through every stock in my USA1 watchlist, score each on the 10-point daily chart criteria and rank them highest to lowest score",
+    "sector": "Group all stocks in my USA1 watchlist by sector and show which sectors are strongest and weakest today based on average % change"
+  },
+  "notes": "Add macro events here before running morning brief — e.g. Fed meeting dates, CPI release, earnings week, key SPX levels to watch"
+}
+```
+
+---
+
+## 10. Grading System
+
+| Grade | Score | Action |
+|---|---|---|
+| **A+** | 8-10/10 | High conviction — look for 15m intraday entry trigger |
+| **A** | 6-7/10 | Watch closely — set alert at breakout level |
+| **B+** | 4-5/10 | Setting up — keep on watchlist |
+| **Watch** | 0-3/10 | Not ready — skip for now |
+
+---
+
+## 11. One-Shot Setup Prompt (for Claude Code CLI)
+
+If you ever need to reinstall everything from scratch, paste this into Claude Code (`claude` in PowerShell):
+
+```
+Please do the following steps in order:
+
+1. Clone https://github.com/LewisWJackson/tradingview-mcp-jackson.git to 
+   C:\Users\subho\tradingview-mcp-jackson (skip if folder already exists)
+
+2. Run npm install inside C:\Users\subho\tradingview-mcp-jackson
+
+3. Copy rules.example.json to rules.json inside 
+   C:\Users\subho\tradingview-mcp-jackson (skip if rules.json already exists)
+
+4. Read the existing file at %APPDATA%\Claude\claude_desktop_config.json 
+   and merge in the following mcpServers block, preserving any existing content:
+   {
+     "mcpServers": {
+       "tradingview": {
+         "command": "C:\\Program Files\\nodejs\\node.exe",
+         "args": ["C:\\Users\\subho\\tradingview-mcp-jackson\\src\\server.js"]
+       }
+     }
+   }
+
+5. Verify the final contents of %APPDATA%\Claude\claude_desktop_config.json 
+   and confirm the tradingview entry is present.
+
+6. Create a desktop shortcut at C:\Users\subho\Desktop\TradingView-CDP.lnk that launches:
+   "C:\Program Files\Google\Chrome\Application\chrome.exe" 
+   --remote-debugging-port=9222 
+   --user-data-dir="C:\Users\subho\chrome-cdp-profile" 
+   https://www.tradingview.com
+
+7. Confirm all steps completed successfully.
+```
+
+---
+
+## 12. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `tv_health_check` fails | Make sure TradingView CDP Chrome is open first |
+| MCP not showing in Settings | Use direct `.exe` installer NOT Windows Store version |
+| Morning brief times out | Use `npx tv brief` from PowerShell instead |
+| MCP server won't start | Run `node C:\Users\subho\tradingview-mcp-jackson\src\server.js` to see errors |
+| Node not found | Verify with `where.exe node` — should be `C:\Program Files\nodejs\node.exe` |
+| Config gets wiped | You have Windows Store version — uninstall and use direct `.exe` from claude.ai/download |
+
+---
+
+## 13. Important Notes
+
+- Always use **direct `.exe` installer** from claude.ai/download — NOT the Windows Store version
+- Windows Store version overwrites `claude_desktop_config.json` on every restart
+- TradingView MCP uses **Chrome CDP** — NOT the TradingView Desktop app
+- The TradingView Desktop app is **not used** by this MCP setup
+- Chrome CDP shortcut must be launched **before** Claude Desktop every session
+- `rules.json` is your **central config** — update it whenever your watchlist or rules change
+- Re-sync watchlist to `rules.json` whenever you add/remove stocks from USA1
+
+---
+
+*Generated: April 29, 2026 | Setup by Claude Sonnet 4.6*

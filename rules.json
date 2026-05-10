@@ -1,65 +1,113 @@
 {
-  "watchlist": ["BTCUSDT"],
-  "default_timeframe": "1",
-
-  "strategy": {
-    "name": "10-Second Momentum Scalper",
-    "sources": [
-      "Price momentum — buy if last close > previous close (green candle)",
-      "RSI filter — only trade when RSI is not at an extreme (30–70 range)"
-    ],
-    "primary_timeframes": [
-      "1-minute (signal source)",
-      "10-second execution loop"
-    ]
-  },
-
-  "indicators": {
-    "rsi_14": "Momentum filter. Only trade when RSI is between 30–70 (avoid extremes).",
-    "price_momentum": "Compare last close vs previous close. Up = long signal. Down = short signal."
-  },
-
+  "watchlist_name": "USA1",
+  "watchlist": [
+    "NASDAQ:NVDA",
+    "NASDAQ:AAPL",
+    "NASDAQ:MSFT",
+    "NASDAQ:AMZN",
+    "NASDAQ:AVGO",
+    "NASDAQ:AMD",
+    "NASDAQ:GOOGL",
+    "NASDAQ:MU",
+    "NASDAQ:NBIS",
+    "NYSE:OXY"
+  ],
+  "default_timeframe": "D",
+  "market": "US",
+  "index": "SPX",
+  "currency": "USD",
+  "market_hours": "9:30 AM - 4:00 PM ET",
   "bias_criteria": {
     "bullish": [
-      "Last 1-min candle closed higher than the one before it",
-      "RSI is between 30 and 70"
+      "SPX is above 50 EMA on daily chart",
+      "Price is above 75 EMA and 75 EMA is sloping up",
+      "RSI is between 50 and 75 (healthy momentum)"
     ],
     "bearish": [
-      "Last 1-min candle closed lower than the one before it",
-      "RSI is between 30 and 70"
+      "SPX is below 50 EMA on daily chart",
+      "Price is below 75 EMA on daily chart",
+      "RSI is below 50 and falling"
     ],
     "neutral": [
-      "RSI is above 70 (overbought — skip)",
-      "RSI is below 30 (oversold — skip)",
-      "Candle close change is less than 0.05% (chop — skip)"
+      "SPX is chopping around 50 EMA",
+      "Price is between key EMAs",
+      "RSI is between 45 and 55"
     ]
   },
-
-  "entry_rules": {
-    "long": [
-      "Last close > previous close by at least 0.05%",
-      "RSI between 30 and 70",
-      "Enter market buy immediately"
-    ],
-    "short": [
-      "Last close < previous close by at least 0.05%",
-      "RSI between 30 and 70",
-      "Enter market sell immediately"
-    ]
+  "scoring_criteria": {
+    "EMA75_up": "Stock above 75 EMA and 75 EMA sloping up",
+    "NearHigh": "Within 15% of 52-week high",
+    "ShallowPull": "Pullback less than 7% from recent swing high",
+    "VolDryUp": "Recent 5-bar avg volume less than 70% of 20-bar avg",
+    "TightCandles": "Avg candle body less than 1.5% over last 10 bars",
+    "NoWhipsaw": "No single candle range greater than 4%",
+    "InsideBar_NR7": "Inside bars or NR7 present in last 5 bars",
+    "VCP_Flag": "Price range less than 5% over last 10 bars",
+    "SupplyGone": "Dry volume, no heavy selling in base",
+    "RSIMomentum": "RSI between 50 and 75",
+    "MACD_Bull": "MACD line above Signal line, both above zero, histogram positive",
+    "SMA_Trend": "20 SMA is above 50 SMA, AND stock price is above both"
   },
-
-  "exit_rules": [
-    "Exit automatically after 10 seconds (next loop tick closes previous position)",
-    "No manual exit management — pure time-based scalp"
-  ],
-
+  "grades": {
+    "A+": "Score 10-12 — High conviction, look for intraday entry on 15m breakout",
+    "A":  "Score 8-9  — Watch closely, set alert at breakout level",
+    "B+": "Score 6-7  — Setting up, keep on watchlist",
+    "Watch": "Score 0-5 — Not ready, skip for now"
+  },
   "risk_rules": [
-    "Fixed trade size: 1% of portfolio per trade",
-    "Maximum trade size: $3.00",
-    "Maximum 6 trades per 60-second run",
-    "No stop loss — exit is time-based at next tick",
-    "For demo purposes only — minimum BitGet order size may apply"
+    "Only trade in the direction of the SPX trend",
+    "Minimum R:R of 1:2 for A+ setups, 1:2.5 for A setups",
+    "Maximum 3 open positions at once",
+    "Maximum risk per trade: 1% of portfolio",
+    "No new entries in the last 30 minutes before NYSE close (3:30 PM ET)",
+    "Two consecutive stop-outs — stop trading for the day and review setups"
   ],
-
-  "notes": "Demo strategy for YouTube video. Runs 6 trades over 60 seconds, one every 10 seconds. Signal is simple price momentum on 1-min candles with RSI sanity check."
+  "shortcuts": {
+    "morning": "Step 1: Read and display the notes field from rules.json as a MACRO CONTEXT header — show it prominently before anything else. Step 2: check SPX bias. Step 3: run quote scan on USA1 — show ALL 10 stocks with price and % change. Step 4: score NVDA and AMD only. Then STOP and wait for continue",
+    "continue": "Score the next 2 stocks in USA1 that have not been scored yet in this session. Then STOP and wait again",
+    "score": "Score a single stock using all 12 criteria. Give grade A+/A/B+/Watch and entry recommendation",
+    "score_all": "Score all 10 USA1 stocks — do 2 at a time, stop after each pair and wait for continue",
+    "snapshot": "Switch chart to X, take screenshot, read trend + RSI + MACD + key levels + bias",
+    "dashboard": "Quote scan USA1, group by sector, show top 5 gainers and top 5 losers",
+    "quote_scan": "Pull live quotes for all USA1 stocks, show price and % change",
+    "spx": "Check SPX vs 50 EMA only — give market bias bullish/bearish/neutral",
+    "eod": "End of day summary for USA1. Flag any setups for tomorrow's open",
+    "save_session": "Call session_save tool — save SPX bias, macro context notes, full quote scan (all 10 stocks), all 10 scores with grades, top setups with entry levels, and risk notes",
+    "load_session": "Call session_get tool — retrieve saved session and display as text summary of scores, grades and top setups. Read-only — does NOT re-run any prompts or tools",
+    "rr": "Calculate R:R — entry $X, stop $Y, target $Z. Flag if it meets minimum R:R rules",
+    "size": "Position size — portfolio $P, entry $X, stop $Y. Use 1% risk rule. Show number of shares",
+    "tv_health_check": "Confirm CDP connection to TradingView is working before starting any session"
+  },
+  "chart_layout": {
+    "pane_0": "Candlesticks + EMA 75 + SMA 20 + SMA 50 + Volume",
+    "pane_1": "RSI 14",
+    "pane_2": "MACD (12, 26, 9)"
+  },
+  "macd_settings": {
+    "fast": 12,
+    "slow": 26,
+    "signal": 9,
+    "pane": "Pane 2 — separate pane below RSI, do not overlay on price"
+  },
+  "sma_settings": {
+    "sma_20": { "length": 20, "source": "Close", "colour": "Blue", "pane": "Pane 0 — main price pane" },
+    "sma_50": { "length": 50, "source": "Close", "colour": "Orange", "pane": "Pane 0 — main price pane" }
+  },
+  "session_rules": [
+    "Always run save session before requesting a PDF report",
+    "When generating a PDF, always call load session first — never reconstruct session data from memory",
+    "load session is read-only — it does not re-run any prompts or tools",
+    "Never score more than 2 stocks per response",
+    "Always stop and wait for continue before scoring the next pair",
+    "Never chain more than 5 tool calls in a single response",
+    "If a tool call fails, report the error and move on — do not stop the whole session",
+    "Always include macro context notes in save session output so it is captured in the saved session file"
+  ],
+  "notes": {
+    "instruction": "Read this section at the start of every morning brief and display it as a MACRO CONTEXT header before SPX bias check. Include all notes in save session output.",
+    "macro_events": [],
+    "spx_key_levels": [],
+    "earnings_this_week": [],
+    "other": ""
+  }
 }

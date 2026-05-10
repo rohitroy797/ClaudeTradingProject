@@ -1,0 +1,19 @@
+See if the information below is correct ? If not, correct whatever is wrong. Create an Run_Instructions.md file for reference. Also below that enter as part of Notes: What each command does and the MCP server tools that are run in the background for each of the prompts that are entered
+
+
+First run enter these prompts in this order:
+1. tv_health_check
+2. morning
+# STOPPED — type continue to score the next 2 stocks (AAPL & MSFT)
+3.  continue <when asked to type continue for the next pair of stocks to process>
+4. save session
+4. Format today's complete session output as a PDF morning brief report
+
+For the next session enter the prompt:
+load session 
+
+It will provide a recap of all the prompts you ran in the last session
+Then start entering the prompts as shown in the sessionrecap.
+After the session completes enter:
+1. session save. 
+2. Format today's complete session output as a PDF morning brief report
