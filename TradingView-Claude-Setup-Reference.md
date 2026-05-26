@@ -1,6 +1,6 @@
 # TradingView × Claude — Complete Setup Reference
-**Date:** April 29, 2026  
-**User:** Subhojit  
+**Date:** May 26, 2026
+**User:** Macbook
 **Market:** US Stock Market
 
 ---
